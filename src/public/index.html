@@ -1,79 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mentra Button</title>
+    <title>Mentra Fact Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <style>
+        :root {
+            --bg-color: #0f1115;
+            --card-bg: #1a1d23;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent-blue: #3b82f6;
+            --verdict-true: #22c55e;
+            --verdict-false: #ef4444;
+            --verdict-warn: #eab308;
+            --verdict-neutral: #64748b;
+        }
+
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Space Grotesk', sans-serif;
             margin: 0;
-            background-color: #1a1a1a;
-            font-family: 'Inter', sans-serif;
-            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
         }
-        button {
-            padding: 20px 40px;
+
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
             font-size: 24px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(135deg, #fff 0%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        button:hover {
-            background-color: #0056b3;
-            transform: scale(1.05);
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--verdict-true);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+            animation: pulse 2s infinite;
         }
-        button:active {
-            transform: scale(0.95);
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        #feed {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideIn 0.3s ease-out;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .statement {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .verdict-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .explanation {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-style: italic;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        .loading {
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
+
 <body>
-    <button id="triggerBtn">Say Hello 👋</button>
+    <div class="header">
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">MENTRA</div>
+        <h1><span class="status-dot"></span>Live Fact Stream</h1>
+    </div>
+
+    <div id="feed">
+        <!-- Cards will be injected here -->
+        <div style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-top: 40px; opacity: 0.5;">
+            Listening for speech...
+        </div>
+    </div>
 
     <script>
-        document.getElementById('triggerBtn').addEventListener('click', async () => {
-            const btn = document.getElementById('triggerBtn');
-            const originalText = btn.innerText;
-            
-            try {
-                btn.disabled = true;
-                btn.innerText = "Sending...";
-                
-                const response = await fetch('/trigger', {
-                    method: 'POST'
-                });
-                
-                if (response.ok) {
-                    btn.innerText = "Sent!";
-                    setTimeout(() => {
-                        btn.innerText = originalText;
-                        btn.disabled = false;
-                    }, 1000);
-                } else {
-                    btn.innerText = "Error";
-                    console.error('Trigger failed');
-                    setTimeout(() => {
-                        btn.innerText = originalText;
-                        btn.disabled = false;
-                    }, 2000);
+        const feed = document.getElementById('feed');
+        const activeCards = new Map(); // Map timestamp -> element
+
+        const evtSource = new EventSource('/events');
+
+        evtSource.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            const timestamp = data.timestamp;
+
+            if (data.status === 'checking') {
+                // Remove empty state if present
+                if (feed.children.length > 0 && feed.children[0].innerText.includes('Listening')) {
+                    feed.innerHTML = '';
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                btn.innerText = "Error";
-                setTimeout(() => {
-                    btn.innerText = originalText;
-                    btn.disabled = false;
-                }, 2000);
+
+                // Create new card
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="statement">"${data.text}"</div>
+                    <div class="result">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Checking...
+                        </div>
+                    </div>
+                `;
+                feed.prepend(card);
+                activeCards.set(timestamp, card);
+            } else if (data.status === 'completed' && activeCards.has(timestamp)) {
+                const card = activeCards.get(timestamp);
+
+                // Determine color
+                let color = 'var(--verdict-neutral)';
+                if (data.verdict === 'True') color = 'var(--verdict-true)';
+                else if (data.verdict === 'False') color = 'var(--verdict-false)';
+                else if (data.verdict === 'Misleading') color = 'var(--verdict-warn)';
+
+                card.querySelector('.result').innerHTML = `
+                    <div class="verdict-badge" style="color: ${color}; background-color: ${color}20;">
+                        <span>${data.icon}</span> ${data.verdict.toUpperCase()}
+                    </div>
+                    <div class="explanation">${data.explanation}</div>
+                `;
+            } else if (data.status === 'error' && activeCards.has(timestamp)) {
+                const card = activeCards.get(timestamp);
+                card.querySelector('.result').innerHTML = `
+                    <div class="verdict-badge" style="color: var(--verdict-false);">
+                        ❌ ERROR
+                    </div>
+                `;
             }
-        });
+        };
+
+        evtSource.onerror = function (err) {
+            console.error("EventSource failed:", err);
+        };
     </script>
 </body>
+
 </html>

@@ -11,7 +11,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@mentra/sdk": "latest",
+    "@google/generative-ai": "^0.24.1",
+    "@mentra/sdk": "^2.1.22",
     "express": "^4.21.2",
     "ws": "^8.18.1"
   },
